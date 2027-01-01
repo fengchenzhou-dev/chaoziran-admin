@@ -65,6 +65,10 @@
   summary{cursor:pointer;color:var(--text);font-weight:700}
   a{color:#7cc4ff}
   .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(3,8,18,.66);z-index:60;display:none;place-items:center;padding:22px}
+  .modal.show{display:grid}
+  .modalbox{width:min(400px,100%);background:var(--panel2);border:1px solid var(--line);border-radius:24px;padding:22px}
+  .modalbox h3{margin:0 0 8px;font-size:18px}.modalbox p{color:var(--muted);line-height:1.65;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -165,6 +169,13 @@
   </div>
 </div>
 
+<div class="modal" id="modal"><div class="modalbox">
+  <h3 id="modalTitle">确定？</h3><p id="modalMsg"></p>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button class="btn ghost" id="modalCancel" style="flex:1">取消</button>
+    <button class="btn red" id="modalOk" style="flex:1">确定</button>
+  </div></div></div>
+
 <div class="publishbar hidden" id="publishBar">
   <button class="btn ghost" id="previewBtn">看前台</button>
   <button class="btn green" id="publishBtn">发布到网站</button>
@@ -200,6 +211,15 @@ function api(path, opts) {
       if (!r.ok) throw new Error((j && j.message) || ("请求失败 " + r.status));
       return j;
     });
+  });
+}
+function askConfirm(title, msg) {
+  return new Promise(function (resolve) {
+    $("modalTitle").textContent = title;
+    $("modalMsg").textContent = msg;
+    $("modal").classList.add("show");
+    $("modalOk").onclick = function () { $("modal").classList.remove("show"); resolve(true); };
+    $("modalCancel").onclick = function () { $("modal").classList.remove("show"); resolve(false); };
   });
 }
 function setStatus(id, msg, cls) {
@@ -285,9 +305,8 @@ function renderItems() {
       if (act === "edit") openEdit(ix);
       if (act === "toggle") { DATA.items[ix].online = DATA.items[ix].online === false; renderItems(); markDirty(); }
       if (act === "del") {
-        if (confirm("确定删除「" + (DATA.items[ix].title || "") + "」？发布后前台就没了。")) {
-          DATA.items.splice(ix, 1); renderItems(); markDirty();
-        }
+        askConfirm("删除这一条？", "确定删除「" + (DATA.items[ix].title || "") + "」？发布后前台就没了。")
+          .then(function (ok) { if (ok) { DATA.items.splice(ix, 1); renderItems(); markDirty(); } });
       }
       if (act === "up" && ix > 0) { swap(ix, ix - 1); }
       if (act === "down" && ix < DATA.items.length - 1) { swap(ix, ix + 1); }
@@ -382,9 +401,11 @@ $("publishBtn").onclick = function () {
 };
 $("previewBtn").onclick = function () { window.open(PUBLIC_URL, "_blank"); };
 $("reloadBtn").onclick = function () {
-  if (!confirm("重新加载会丢掉还没发布的修改，确定？")) return;
-  loadData().then(function () { fillForms(); renderItems(); setStatus("pubStatus", "已重新加载线上内容。", "ok"); })
+  askConfirm("重新加载？", "重新加载会丢掉还没发布的修改，确定？").then(function (ok) {
+    if (!ok) return;
+    loadData().then(function () { fillForms(); renderItems(); setStatus("pubStatus", "已重新加载线上内容。", "ok"); })
     .catch(function (e) { setStatus("pubStatus", "加载失败：" + e.message, "err"); });
+  });
 };
 $("exportBtn").onclick = function () {
   collectForms();
