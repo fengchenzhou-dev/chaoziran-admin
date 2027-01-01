@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>超自然行动组 · 后台</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --bg:#070d18; --panel:rgba(23,38,64,.85); --panel2:rgba(17,29,50,.92);
+    --text:#f2f6fc; --muted:rgba(226,236,250,.62); --line:rgba(255,255,255,.10);
+    --blue:#1f8fff; --green:#2fbf71; --red:#ff5d6c; --amber:#ffb454; }
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Noto Sans SC","Source Han Sans SC",-apple-system,"PingFang SC",sans-serif;
+    background:radial-gradient(520px 360px at 15% 0,rgba(31,110,200,.30),transparent 65%),
+    radial-gradient(480px 340px at 90% 12%,rgba(120,70,200,.20),transparent 65%),var(--bg);
+    color:var(--text);font-variant-numeric:tabular-nums}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px max(90px,env(safe-area-inset-bottom))}
+  h1{font-size:24px;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0 0 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-top-color:rgba(255,255,255,.26);
+    border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 34px rgba(6,24,60,.35)}
+  .card h2{margin:0 0 14px;font-size:17px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 2px 6px;font-weight:600}
+  input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.26);
+    color:var(--text);font:inherit;font-size:16px;padding:12px 13px;outline:none}
+  textarea{min-height:84px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus{border-color:rgba(80,180,255,.7)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;border-radius:999px;
+    padding:13px 20px;color:#fff;background:linear-gradient(180deg,#37b6ff,#1f8fff);
+    box-shadow:0 10px 22px rgba(31,143,255,.35);transition:transform .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--line);color:var(--text)}
+  .btn.green{background:linear-gradient(180deg,#3ed598,#22a866);box-shadow:0 10px 22px rgba(47,191,113,.32)}
+  .btn.red{background:rgba(255,93,108,.16);color:#ff8b96;box-shadow:none;border:1px solid rgba(255,93,108,.35)}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .btn:disabled{opacity:.45;pointer-events:none}
+  .status{font-size:13.5px;line-height:1.65;margin-top:12px;color:var(--muted);white-space:pre-wrap}
+  .status.ok{color:#7fe3ae}.status.err{color:#ff9aa4}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+  .stat b{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12.5px}
+  .item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.045);
+    border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+  .item.off{opacity:.52}
+  .icon{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;
+    font-weight:800;font-size:19px;overflow:hidden}
+  .icon img{width:100%;height:100%;object-fit:cover}
+  .grow{flex:1;min-width:0}.grow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grow span{color:var(--muted);font-size:12.5px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(47,191,113,.18);color:#7fe3ae}
+  .pill.off{background:rgba(255,93,108,.16);color:#ff9aa4}
+  .pill.feat{background:rgba(255,180,84,.18);color:#ffcf8a}
+  .switches{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+  .switches label{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--text)}
+  .switches input{width:20px;height:20px;accent-color:var(--blue)}
+  .publishbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));
+    width:min(532px,calc(100% - 28px));z-index:20;display:flex;gap:10px;
+    background:rgba(13,24,44,.92);border:1px solid var(--line);border-radius:999px;padding:8px;
+    backdrop-filter:blur(16px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .publishbar .btn{flex:1}
+  details{color:var(--muted);font-size:13.5px;line-height:1.75}
+  summary{cursor:pointer;color:var(--text);font-weight:700}
+  a{color:#7cc4ff}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(3,8,18,.66);z-index:60;display:none;place-items:center;padding:22px}
+  .modal.show{display:grid}
+  .modalbox{width:min(400px,100%);background:var(--panel2);border:1px solid var(--line);border-radius:24px;padding:22px}
+  .modalbox h3{margin:0 0 8px;font-size:18px}.modalbox p{color:var(--muted);line-height:1.65;font-size:14.5px}
+  .preview { display:flex; gap:14px; align-items:center; background:rgba(90,170,255,.08);
+    border:1px dashed rgba(90,170,255,.4); border-radius:18px; padding:14px; margin-top:16px; }
+  .preview .icon { width:58px; height:58px; border-radius:16px; display:grid; place-items:center;
+    color:#fff; font-size:24px; font-weight:800; overflow:hidden; flex:none; }
+  .preview .icon img { width:100%; height:100%; object-fit:cover; }
+  .preview b { font-size:17px; } .preview span { display:block; color:var(--muted); font-size:13.5px; margin-top:3px; }
+  .batchbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .drag { cursor:grab; color:var(--muted); font-size:18px; padding:6px 2px; touch-action:none; user-select:none; }
+  .item.dragging { opacity:.55; outline:2px dashed rgba(90,170,255,.7); }
+  .batchcheck { width:20px; height:20px; flex:none; accent-color:#1f8fff; }
+  .histbtn { display:block; width:100%; text-align:left; margin-top:8px; }
+  #fPreview { width:58px; height:58px; border-radius:16px; object-fit:cover; display:none; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>超自然行动组 · 后台</h1>
+  <p class="sub">只有你能改。别人打开这个后台、没有你的钥匙，也改不了任何东西。改完点最下面「发布到网站」，约 1 分钟后前台生效。</p>
+
+  <section class="card" id="loginCard">
+    <h2>登录后台</h2>
+    <label for="token">后台钥匙（GitHub 令牌）</label>
+    <input id="token" type="password" placeholder="粘贴令牌" autocomplete="off">
+    <p class="hint">钥匙只存在 Muse 这个浏览器里。在微信或 Safari 打开后台，会让你重新填钥匙，这是正常的；回到 Muse 里点后台链接打开，一般不用重填。令牌不要发到聊天里。</p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn" id="connectBtn" style="flex:1">连接并加载内容</button>
+      <button class="btn ghost" id="forgetBtn">清除已存钥匙</button>
+    </div>
+    <div class="status" id="loginStatus"></div>
+    <details style="margin-top:12px">
+      <summary>钥匙怎么来？（只用弄一次）</summary>
+      <p>1. 打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 令牌页面</a> 并登录。<br>
+      2. Repository access 选「Only select repositories」，只勾 <b>fengchenzhou-dev.github.io</b>。<br>
+      3. Permissions → Repository permissions → Contents 选「Read and write」。<br>
+      4. 生成后复制令牌，粘贴到上面。令牌只存在这台手机的浏览器里，不要发给任何人。</p>
+    </details>
+  </section>
+
+  <div id="main" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>全部内容</span></div>
+      <div class="stat"><b id="stOnline">0</b><span>已上架</span></div>
+      <div class="stat"><b id="stOff">0</b><span>已下架</span></div>
+    </div>
+
+    <section class="card hidden" id="draftBar">
+      <h2>未发布草稿</h2>
+      <p class="hint" id="draftInfo">检测到上次没发布的修改，已自动恢复。</p>
+      <button class="btn ghost sm" id="discardDraftBtn">放弃草稿，恢复线上内容</button>
+    </section>
+
+    <section class="card">
+      <h2>网站设置</h2>
+      <label>网站名字</label><input id="siteName">
+      <label>公告</label><textarea id="announcement" style="min-height:60px"></textarea>
+      <label>网站头像（导航左上角那个圆图，可空）</label><input id="logoUrl" placeholder="https://">
+      <label>或上传头像图片</label><input id="logoFile" type="file" accept="image/*">
+      <img id="logoPreview" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:none;margin-top:8px">
+      <div class="status" id="logoStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>首页大卡片</h2>
+      <label>标题</label><input id="fTitle">
+      <label>副标题</label><input id="fSubtitle">
+      <div class="row2">
+        <div><label>图标文字</label><input id="fIconText" maxlength="2"></div>
+        <div><label>图标颜色</label><input id="fIconColor" type="color" style="height:48px;padding:6px"></div>
+      </div>
+      <label>图标图片链接（可空，填了优先显示图片）</label><input id="fIconUrl" placeholder="https://">
+      <label>或上传图标图片</label><input id="fIconFile" type="file" accept="image/*">
+      <img id="fPreview" alt="">
+      <div class="status" id="fStatus"></div>
+      <label>展开详情</label><textarea id="fDesc"></textarea>
+      <label>链接（可空）</label><input id="fLink" placeholder="https://">
+    </section>
+
+    <section class="card">
+      <h2>内容管理</h2>
+      <div class="batchbar">
+        <button class="btn ghost sm" id="batchOnBtn">批量上架勾选</button>
+        <button class="btn ghost sm" id="batchOffBtn">批量下架勾选</button>
+        <span class="hint" style="align-self:center">拖动 ☰ 可排序</span>
+      </div>
+      <div id="items"></div>
+      <button class="btn green" id="addBtn" style="width:100%;margin-top:6px">＋ 上新一个</button>
+    </section>
+
+    <section class="card hidden" id="editCard">
+      <h2 id="editTitle">编辑</h2>
+      <label>名称</label><input id="eTitle">
+      <label>简介</label><input id="eSubtitle">
+      <div class="row2">
+        <div><label>分类</label><input id="eCategory" list="catList" placeholder="选已有的或打新的">
+          <datalist id="catList"></datalist></div>
+        <div><label>专题</label><input id="eTopic" list="topicList" placeholder="选已有的或打新的">
+          <datalist id="topicList"></datalist></div>
+      </div>
+      <div class="row2">
+        <div><label>标签</label><input id="eTag" placeholder="如：热门 / 新品"></div>
+        <div><label>价格（可空）</label><input id="ePrice" placeholder="如：¥9.9"></div>
+      </div>
+      <div class="row2">
+        <div><label>图标文字</label><input id="eIconText" maxlength="2"></div>
+        <div><label>图标颜色</label><input id="eIconColor" type="color" style="height:48px;padding:6px"></div>
+      </div>
+      <label>图标图片链接（可空，填了优先显示图片）</label><input id="eIconUrl" placeholder="https://">
+      <label>上传图标图片</label><input id="eIconFile" type="file" accept="image/*">
+      <label>详情介绍</label><textarea id="eDesc"></textarea>
+      <label>打开链接（可空）</label><input id="eLink" placeholder="https://">
+      <label>定时上架时间（可空，到了这个时间前台才显示）</label>
+      <input id="ePublishAt" type="datetime-local">
+      <div class="preview" id="editPreview">
+        <div class="icon" id="pvIcon"></div>
+        <div><b id="pvTitle">名称</b><span id="pvSub">简介</span><span id="pvMeta"></span></div>
+      </div>
+      <div class="switches">
+        <label><input type="checkbox" id="eOnline"> 上架</label>
+        <label><input type="checkbox" id="eFeatured"> 精选推荐</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn" id="saveItemBtn" style="flex:1">保存这一条</button>
+        <button class="btn ghost" id="cancelEditBtn">取消</button>
+      </div>
+      <div class="status" id="editStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>版本回滚</h2>
+      <p class="hint">改错了可以恢复到以前发布过的内容。点某个版本会先载入为草稿，检查没问题再点「发布到网站」。</p>
+      <button class="btn ghost sm" id="historyBtn">加载历史版本</button>
+      <div id="historyList"></div>
+      <div class="status" id="historyStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>备份</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="reloadBtn">重新加载线上内容</button>
+        <button class="btn ghost sm" id="exportBtn">导出备份</button>
+        <label class="btn ghost sm" style="margin:0;display:inline-block">导入备份
+          <input id="importFile" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <div class="status" id="pubStatus"></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="modalbox">
+  <h3 id="modalTitle">确定？</h3><p id="modalMsg"></p>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button class="btn ghost" id="modalCancel" style="flex:1">取消</button>
+    <button class="btn red" id="modalOk" style="flex:1">确定</button>
+  </div></div></div>
+
+<div class="publishbar hidden" id="publishBar">
+  <button class="btn ghost" id="previewBtn">看前台</button>
+  <button class="btn ghost" id="copyFrontBtn">复制前台链接</button>
+  <button class="btn green" id="publishBtn">发布到网站</button>
+</div>
+
+<script>
+var OWNER = "fengchenzhou-dev", REPO = "fengchenzhou-dev.github.io", BRANCH = "main";
+var PUBLIC_URL = "https://fengchenzhou-dev.github.io/";
+var token = "", dataSha = null, DATA = null, editId = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function b64enc(str) {
+  var bytes = new TextEncoder().encode(str), bin = "";
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64dec(b64) {
+  var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({
+    "Authorization": "Bearer " + token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  }, opts.headers || {});
+  return fetch("https://api.github.com" + path, opts).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) { var err = new Error((j && j.message) || ("请求失败 " + r.status)); err.status = r.status; throw err; }
+      return j;
+    });
+  });
+}
+function askConfirm(title, msg) {
+  return new Promise(function (resolve) {
+    $("modalTitle").textContent = title;
+    $("modalMsg").textContent = msg;
+    $("modal").classList.add("show");
+    $("modalOk").onclick = function () { $("modal").classList.remove("show"); resolve(true); };
+    $("modalCancel").onclick = function () { $("modal").classList.remove("show"); resolve(false); };
+  });
+}
+function setStatus(id, msg, cls) {
+  var el = $(id); el.textContent = msg || "";
+  el.className = "status" + (cls ? " " + cls : "");
+}
+
+function saveDraft() {
+  if (!DATA) return;
+  try { localStorage.setItem("czr_admin_draft", JSON.stringify({ data: DATA, ts: Date.now() })); } catch (e) {}
+}
+function clearDraft() {
+  try { localStorage.removeItem("czr_admin_draft"); } catch (e) {}
+  $("draftBar").classList.add("hidden");
+}
+function loadData() {
+  return api("/repos/" + OWNER + "/" + REPO + "/contents/data.json?ref=" + BRANCH)
+    .then(function (j) {
+      dataSha = j.sha;
+      DATA = JSON.parse(b64dec(j.content));
+      if (!DATA.items) DATA.items = [];
+      if (!DATA.featured) DATA.featured = {};
+    });
+}
+function connect(tok) {
+  token = String(tok || "").replace(/\s+/g, "");
+  if (!token) { setStatus("loginStatus", "先粘贴后台钥匙。如果你在微信或 Safari 里打开，这里本来就没有已存钥匙，请回到 Muse 里打开后台。", "err"); return Promise.reject(); }
+  if (token.indexOf("github_pat_") !== 0 && token.indexOf("ghp_") !== 0) {
+    setStatus("loginStatus", "这不像完整的 GitHub 令牌：完整令牌以 github_pat_ 开头。请重新复制整串再粘贴，不要只复制一部分。", "err");
+    return Promise.reject();
+  }
+  setStatus("loginStatus", "正在连接…");
+  return loadData().then(function () {
+    try { localStorage.setItem("czr_admin_token", token); } catch (e) {}
+    $("forgetBtn").classList.remove("hidden");
+    $("main").classList.remove("hidden");
+    $("publishBar").classList.remove("hidden");
+    setStatus("loginStatus", "已连接。改完记得点最下面「发布到网站」。", "ok");
+    try {
+      var draft = JSON.parse(localStorage.getItem("czr_admin_draft") || "null");
+      if (draft && draft.data && JSON.stringify(draft.data) !== JSON.stringify(DATA)) {
+        DATA = draft.data;
+        if (!DATA.items) DATA.items = [];
+        if (!DATA.featured) DATA.featured = {};
+        $("draftBar").classList.remove("hidden");
+        $("draftInfo").textContent = "已恢复 " + new Date(draft.ts).toLocaleString() + " 的未发布草稿。检查后点「发布到网站」，或放弃草稿。";
+        $("publishBtn").textContent = "发布到网站（点我生效）";
+      }
+    } catch (e) {}
+    fillForms(); renderItems();
+  }).catch(function (e) {
+    var tip = "检查钥匙是否完整、是否给了这个仓库的 Contents 读写权限。";
+    if (e && e.status === 401) tip = "令牌本身不对或已失效。点「清除已存钥匙」后，重新粘贴完整令牌；如果还是这样，需要在 GitHub 重新生成一把。";
+    else if (e && e.status === 403) tip = "令牌能认，但权限不够：要给 fengchenzhou-dev.github.io 这个仓库的 Contents「Read and write」权限。";
+    else if (e && e.status === 404) tip = "令牌没勾到这个仓库：生成令牌时 Repository access 要选 Only select repositories 并勾 fengchenzhou-dev.github.io。";
+    setStatus("loginStatus", "连接失败：" + (e && e.message ? e.message : "未知错误") + "\n" + tip, "err");
+    throw e;
+  });
+}
+$("connectBtn").onclick = function () { connect($("token").value).catch(function () {}); };
+$("discardDraftBtn").onclick = function () {
+  askConfirm("放弃草稿？", "未发布的修改会被丢掉，恢复成线上内容。").then(function (ok) {
+    if (!ok) return;
+    clearDraft();
+    loadData().then(function () {
+      fillForms(); renderItems();
+      $("publishBtn").textContent = "发布到网站";
+      setStatus("pubStatus", "已恢复线上内容。", "ok");
+    });
+  });
+};
+$("forgetBtn").onclick = function () {
+  askConfirm("清除已存钥匙？", "只清除这个浏览器里存的钥匙，不影响网站内容。清完需要重新粘贴完整令牌。").then(function (ok) {
+    if (!ok) return;
+    try { localStorage.removeItem("czr_admin_token"); } catch (e) {}
+    $("token").value = "";
+    setStatus("loginStatus", "已清除。现在粘贴完整令牌，再点「连接并加载内容」。", "ok");
+  });
+};
+
+function fillForms() {
+  $("siteName").value = DATA.siteName || "";
+  $("announcement").value = DATA.announcement || "";
+  $("logoUrl").value = DATA.logoUrl || "";
+  var lp = $("logoPreview");
+  if (DATA.logoUrl) { lp.src = DATA.logoUrl; lp.style.display = "block"; } else lp.style.display = "none";
+  var f = DATA.featured || {};
+  $("fTitle").value = f.title || ""; $("fSubtitle").value = f.subtitle || "";
+  $("fIconText").value = f.iconText || ""; $("fIconColor").value = f.iconColor || "#1f8fff";
+  $("fIconUrl").value = f.iconUrl || "";
+  $("fDesc").value = f.description || ""; $("fLink").value = f.link || "";
+  var fp = $("fPreview");
+  if (f.iconUrl) { fp.src = f.iconUrl; fp.style.display = "block"; } else fp.style.display = "none";
+}
+function collectForms() {
+  DATA.siteName = $("siteName").value.trim() || "超自然行动组";
+  DATA.announcement = $("announcement").value.trim();
+  DATA.logoUrl = $("logoUrl").value.trim();
+  DATA.featured = {
+    title: $("fTitle").value.trim(), subtitle: $("fSubtitle").value.trim(),
+    iconText: $("fIconText").value.trim(), iconColor: $("fIconColor").value,
+    iconUrl: $("fIconUrl").value.trim(),
+    description: $("fDesc").value.trim(), link: $("fLink").value.trim()
+  };
+}
+
+function renderItems() {
+  var items = DATA.items || [];
+  $("stTotal").textContent = items.length;
+  $("stOnline").textContent = items.filter(function (i) { return i.online !== false; }).length;
+  $("stOff").textContent = items.filter(function (i) { return i.online === false; }).length;
+  var cats = [], topics = [];
+  items.forEach(function (i) {
+    if (i.category && cats.indexOf(i.category) < 0) cats.push(i.category);
+    if (i.topic && topics.indexOf(i.topic) < 0) topics.push(i.topic);
+  });
+  $("catList").innerHTML = cats.map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+  $("topicList").innerHTML = topics.map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+  $("items").innerHTML = items.length ? items.map(function (i, ix) {
+    var on = i.online !== false;
+    var scheduled = i.publishAt && new Date(i.publishAt).getTime() > Date.now();
+    return '<div class="item' + (on ? "" : " off") + '" data-id="' + esc(i.id || "") + '">' +
+      '<input type="checkbox" class="batchcheck" data-ix="' + ix + '" aria-label="勾选">' +
+      '<span class="drag" data-drag="' + ix + '" title="拖动排序">☰</span>' +
+      '<div class="icon" style="background:' + esc(i.iconColor || "#1f8fff") + '">' +
+      (i.iconUrl ? '<img src="' + esc(i.iconUrl) + '" alt="">' : esc((i.iconText || (i.title || "超").slice(0, 1)).slice(0, 2))) + "</div>" +
+      '<div class="grow"><b>' + esc(i.title || "未命名") + "</b><span>" +
+      esc([i.category, i.topic, i.price].filter(Boolean).join(" · ")) + "</span><br>" +
+      '<span class="pill' + (on ? "" : " off") + '">' + (on ? "已上架" : "已下架") + "</span> " +
+      (i.featured ? '<span class="pill feat">精选</span> ' : "") +
+      (scheduled ? '<span class="pill feat">定时 ' + esc(String(i.publishAt).replace("T", " ")) + "</span>" : "") + "</div>" +
+      '<div class="acts">' +
+      '<button class="btn ghost sm" data-act="edit" data-ix="' + ix + '">编辑</button>' +
+      '<button class="btn ghost sm" data-act="copy" data-ix="' + ix + '">复制链接</button>' +
+      '<button class="btn ghost sm" data-act="toggle" data-ix="' + ix + '">' + (on ? "下架" : "上架") + "</button>" +
+      '<button class="btn ghost sm" data-act="up" data-ix="' + ix + '">↑</button>' +
+      '<button class="btn ghost sm" data-act="down" data-ix="' + ix + '">↓</button>' +
+      '<button class="btn red sm" data-act="del" data-ix="' + ix + '">删除</button>' +
+      "</div></div>";
+  }).join("") : '<p class="sub">还没有内容，点下面「上新一个」。</p>';
+  $("items").querySelectorAll("[data-act]").forEach(function (b) {
+    b.onclick = function () {
+      var ix = +b.getAttribute("data-ix"), act = b.getAttribute("data-act");
+      if (act === "edit") openEdit(ix);
+      if (act === "copy") copyText(PUBLIC_URL + "?item=" + encodeURIComponent(DATA.items[ix].id || ""),
+        "已复制「" + (DATA.items[ix].title || "") + "」的链接，发给别人打开直达这一条。");
+      if (act === "toggle") { DATA.items[ix].online = DATA.items[ix].online === false; renderItems(); markDirty(); }
+      if (act === "del") {
+        askConfirm("删除这一条？", "确定删除「" + (DATA.items[ix].title || "") + "」？发布后前台就没了。")
+          .then(function (ok) { if (ok) { DATA.items.splice(ix, 1); renderItems(); markDirty(); } });
+      }
+      if (act === "up" && ix > 0) { swap(ix, ix - 1); }
+      if (act === "down" && ix < DATA.items.length - 1) { swap(ix, ix + 1); }
+    };
+  });
+  $("items").querySelectorAll("[data-drag]").forEach(function (h) {
+    h.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      var row = h.closest(".item");
+      row.classList.add("dragging");
+      function move(ev) {
+        var el = document.elementFromPoint(ev.clientX, ev.clientY);
+        var target = el && el.closest ? el.closest(".item") : null;
+        if (!target || target === row || target.parentNode !== row.parentNode) return;
+        var rect = target.getBoundingClientRect();
+        if (ev.clientY < rect.top + rect.height / 2) row.parentNode.insertBefore(row, target);
+        else row.parentNode.insertBefore(row, target.nextSibling);
+      }
+      function up() {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        row.classList.remove("dragging");
+        var order = Array.prototype.map.call(
+          $("items").querySelectorAll(".item"), function (r) { return r.getAttribute("data-id"); });
+        DATA.items.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
+        renderItems(); markDirty();
+      }
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+    });
+  });
+}
+function batchSetOnline(on) {
+  var checked = $("items").querySelectorAll(".batchcheck:checked");
+  if (!checked.length) { setStatus("pubStatus", "先勾选要批量操作的内容。", "err"); return; }
+  checked.forEach(function (c) { DATA.items[+c.getAttribute("data-ix")].online = on; });
+  renderItems(); markDirty();
+  setStatus("pubStatus", "已批量" + (on ? "上架" : "下架") + " " + checked.length + " 条，点「发布到网站」生效。", "ok");
+}
+$("batchOnBtn").onclick = function () { batchSetOnline(true); };
+$("batchOffBtn").onclick = function () { batchSetOnline(false); };
+function swap(a, b) {
+  var t = DATA.items[a]; DATA.items[a] = DATA.items[b]; DATA.items[b] = t;
+  renderItems(); markDirty();
+}
+function markDirty() {
+  collectForms(); saveDraft();
+  setStatus("pubStatus", "有未发布的修改（草稿已自动保存），点最下面绿色「发布到网站」才生效。");
+  $("publishBtn").textContent = "发布到网站（点我生效）";
+}
+["siteName","announcement","logoUrl","fTitle","fSubtitle","fIconText","fIconColor","fIconUrl","fDesc","fLink"]
+.forEach(function (id) {
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === id && DATA) {
+      collectForms(); saveDraft();
+      $("publishBtn").textContent = "发布到网站（点我生效）";
+    }
+  });
+});
+
+function openEdit(ix) {
+  var i = ix == null ? { online: true, featured: false, iconColor: "#1f8fff" } : DATA.items[ix];
+  editId = ix;
+  $("editTitle").textContent = ix == null ? "上新" : "编辑：" + (i.title || "");
+  $("eTitle").value = i.title || ""; $("eSubtitle").value = i.subtitle || "";
+  $("eCategory").value = i.category || ""; $("eTopic").value = i.topic || "";
+  $("eTag").value = i.tag || ""; $("ePrice").value = i.price || "";
+  $("eIconText").value = i.iconText || ""; $("eIconColor").value = i.iconColor || "#1f8fff";
+  $("eIconUrl").value = i.iconUrl || ""; $("eDesc").value = i.description || "";
+  $("eLink").value = i.link || "";
+  $("eOnline").checked = i.online !== false;
+  $("eFeatured").checked = !!i.featured;
+  $("ePublishAt").value = i.publishAt || "";
+  updatePreview();
+  setStatus("editStatus", "");
+  $("editCard").classList.remove("hidden");
+  $("editCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function updatePreview() {
+  var url = $("eIconUrl").value.trim();
+  var icon = $("pvIcon");
+  icon.style.background = $("eIconColor").value || "#1f8fff";
+  icon.innerHTML = url ? '<img src="' + esc(url) + '" alt="">'
+    : esc(($("eIconText").value.trim() || ($("eTitle").value.trim() || "超").slice(0, 1)).slice(0, 2));
+  $("pvTitle").textContent = $("eTitle").value.trim() || "名称";
+  $("pvSub").textContent = $("eSubtitle").value.trim() || "简介";
+  $("pvMeta").textContent = [$("eTag").value.trim(), $("eCategory").value.trim(), $("ePrice").value.trim()]
+    .filter(Boolean).join(" · ");
+}
+["eTitle","eSubtitle","eCategory","eTopic","eTag","ePrice","eIconText","eIconColor","eIconUrl"]
+.forEach(function (id) { $(id).addEventListener("input", updatePreview); });
+$("addBtn").onclick = function () { openEdit(null); };
+$("cancelEditBtn").onclick = function () { $("editCard").classList.add("hidden"); editId = null; };
+
+function compressIcon(file) {
+  return new Promise(function (resolve) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        var size = 256, canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
+          side, side, 0, 0, size, size);
+        canvas.toBlob(function (blob) {
+          URL.revokeObjectURL(url);
+          if (!blob) return resolve(null);
+          var ext = blob.type === "image/webp" ? "webp" : "jpg";
+          resolve({ blob: blob, ext: ext });
+        }, "image/webp", 0.85);
+      } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+function uploadIconFile(file, statusId, done) {
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { setStatus(statusId, "图片太大了，换一张 8MB 以内的。", "err"); return; }
+  setStatus(statusId, "正在压缩并上传图片…");
+  compressIcon(file).then(function (small) {
+    var blob = small ? small.blob : file;
+    var ext = small ? small.ext : (file.name.split(".").pop() || "png").replace(/[^\w]/g, "");
+    var reader = new FileReader();
+    reader.onload = function () {
+      var b64 = String(reader.result).split(",")[1];
+      var name = "images/" + Date.now() + "-icon." + ext;
+      api("/repos/" + OWNER + "/" + REPO + "/contents/" + name, {
+        method: "PUT",
+        body: JSON.stringify({ message: "Upload icon", content: b64, branch: BRANCH })
+      }).then(function () { done(PUBLIC_URL + name, Math.round(blob.size / 1024)); })
+        .catch(function (err) { setStatus(statusId, "上传失败：" + err.message, "err"); });
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+$("logoFile").addEventListener("change", function (e) {
+  uploadIconFile(e.target.files[0], "logoStatus", function (url, kb) {
+    $("logoUrl").value = url;
+    var lp = $("logoPreview"); lp.src = url; lp.style.display = "block";
+    collectForms(); markDirty();
+    setStatus("logoStatus", "头像上传好了（已压缩到约 " + kb + "KB）。点最下面绿色「发布到网站」，前台才会换。", "ok");
+  });
+});
+$("fIconFile").addEventListener("change", function (e) {
+  uploadIconFile(e.target.files[0], "fStatus", function (url, kb) {
+    $("fIconUrl").value = url;
+    var fp = $("fPreview"); fp.src = url; fp.style.display = "block";
+    collectForms(); markDirty();
+    setStatus("fStatus", "大卡片图标上传好了（已压缩到约 " + kb + "KB）。点最下面绿色「发布到网站」，前台才会换。", "ok");
+  });
+});
+$("eIconFile").addEventListener("change", function (e) {
+  uploadIconFile(e.target.files[0], "editStatus", function (url, kb) {
+    $("eIconUrl").value = url; updatePreview();
+    if (applyEdit(false)) {
+      setStatus("editStatus", "图标上传好了（已压缩到约 " + kb + "KB），已自动保存。点最下面绿色「发布到网站」，前台才会换。", "ok");
+    } else {
+      setStatus("editStatus", "图标上传好了。先填名称，点「保存这一条」，再点最下面「发布到网站」。", "ok");
+    }
+  });
+});
+
+function applyEdit(closeAfter) {
+  var title = $("eTitle").value.trim();
+  if (!title) { setStatus("editStatus", "名称不能为空。", "err"); return false; }
+  var item = {
+    id: editId == null ? "item-" + Date.now() : DATA.items[editId].id,
+    title: title, subtitle: $("eSubtitle").value.trim(),
+    category: $("eCategory").value.trim(), topic: $("eTopic").value.trim(),
+    tag: $("eTag").value.trim(), price: $("ePrice").value.trim(),
+    iconText: $("eIconText").value.trim(), iconColor: $("eIconColor").value,
+    iconUrl: $("eIconUrl").value.trim(), description: $("eDesc").value.trim(),
+    link: $("eLink").value.trim(),
+    online: $("eOnline").checked, featured: $("eFeatured").checked,
+    publishAt: $("ePublishAt").value || ""
+  };
+  if (editId == null) { DATA.items.unshift(item); editId = 0; } else DATA.items[editId] = item;
+  renderItems(); markDirty();
+  if (closeAfter) {
+    $("editCard").classList.add("hidden"); editId = null;
+    setStatus("pubStatus", "已保存。点最下面绿色「发布到网站」，前台才会更新。");
+  }
+  return true;
+}
+$("saveItemBtn").onclick = function () { applyEdit(true); };
+
+function pollPublished(stamp, tries) {
+  fetch(PUBLIC_URL + "data.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d._publishedAt === stamp) {
+        setStatus("pubStatus", "发布成功，前台已更新 ✓ 点「看前台」就能看到。", "ok");
+      } else if (tries < 36) {
+        setStatus("pubStatus", "发布成功，正在等前台更新…（约 1 分钟，不用重复点）");
+        setTimeout(function () { pollPublished(stamp, tries + 1); }, 5000);
+      } else {
+        setStatus("pubStatus", "发布成功，前台更新有点慢，过一会儿点「看前台」检查。", "ok");
+      }
+    })
+    .catch(function () {
+      if (tries < 36) setTimeout(function () { pollPublished(stamp, tries + 1); }, 5000);
+    });
+}
+$("publishBtn").onclick = function () {
+  collectForms();
+  DATA._publishedAt = Date.now();
+  var stamp = DATA._publishedAt;
+  var btn = this; btn.disabled = true; btn.textContent = "发布中…";
+  setStatus("pubStatus", "正在发布…");
+  api("/repos/" + OWNER + "/" + REPO + "/contents/data.json?ref=" + BRANCH)
+    .then(function (j) { dataSha = j.sha; })
+    .then(function () {
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/data.json", {
+        method: "PUT",
+        body: JSON.stringify({
+          message: "Update site content from admin",
+          content: b64enc(JSON.stringify(DATA, null, 2)),
+          sha: dataSha, branch: BRANCH
+        })
+      });
+    }).then(function (j) {
+    dataSha = j.content.sha;
+    btn.textContent = "发布到网站";
+    clearDraft();
+    setStatus("pubStatus", "发布成功，正在等前台更新…（约 1 分钟，不用重复点）");
+    pollPublished(stamp, 0);
+  }).catch(function (e) {
+    btn.textContent = "发布到网站（点我生效）";
+    setStatus("pubStatus", "发布失败：" + e.message + "（草稿还在，没丢）", "err");
+  }).then(function () { btn.disabled = false; });
+};
+function copyText(text, okMsg) {
+  function done() { setStatus("pubStatus", okMsg, "ok"); }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { setStatus("pubStatus", "复制失败，链接是：" + text, "err"); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+$("copyFrontBtn").onclick = function () {
+  copyText(PUBLIC_URL, "前台链接已复制，可以发微信给别人了。");
+};
+$("previewBtn").onclick = function () { window.open(PUBLIC_URL, "_blank"); };
+$("historyBtn").onclick = function () {
+  setStatus("historyStatus", "正在加载历史版本…");
+  api("/repos/" + OWNER + "/" + REPO + "/commits?path=data.json&per_page=10")
+    .then(function (list) {
+      setStatus("historyStatus", "");
+      $("historyList").innerHTML = list.map(function (c, ix) {
+        var when = new Date(c.commit.author.date).toLocaleString();
+        var msg = (c.commit.message || "").split("\n")[0];
+        return '<button class="btn ghost sm histbtn" data-sha="' + esc(c.sha) + '">' +
+          esc(when) + " · " + esc(msg) + (ix === 0 ? "（当前线上）" : "") + "</button>";
+      }).join("");
+      $("historyList").querySelectorAll("[data-sha]").forEach(function (b) {
+        b.onclick = function () {
+          var sha = b.getAttribute("data-sha");
+          askConfirm("恢复这个版本？", "会把这个版本的内容载入为草稿，你检查后再点「发布到网站」才生效。")
+            .then(function (ok) {
+              if (!ok) return;
+              api("/repos/" + OWNER + "/" + REPO + "/contents/data.json?ref=" + sha)
+                .then(function (j) {
+                  DATA = JSON.parse(b64dec(j.content));
+                  if (!DATA.items) DATA.items = [];
+                  if (!DATA.featured) DATA.featured = {};
+                  fillForms(); renderItems(); markDirty();
+                  setStatus("historyStatus", "已载入该版本为草稿。检查没问题就点最下面「发布到网站」。", "ok");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                })
+                .catch(function (e) { setStatus("historyStatus", "载入失败：" + e.message, "err"); });
+            });
+        };
+      });
+    })
+    .catch(function (e) { setStatus("historyStatus", "加载失败：" + e.message, "err"); });
+};
+$("reloadBtn").onclick = function () {
+  askConfirm("重新加载？", "重新加载会丢掉还没发布的修改，确定？").then(function (ok) {
+    if (!ok) return;
+    clearDraft();
+    loadData().then(function () { fillForms(); renderItems(); $("publishBtn").textContent = "发布到网站"; setStatus("pubStatus", "已重新加载线上内容。", "ok"); })
+    .catch(function (e) { setStatus("pubStatus", "加载失败：" + e.message, "err"); });
+  });
+};
+$("exportBtn").onclick = function () {
+  collectForms();
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "chaoziran-backup.json"; a.click();
+};
+$("importFile").addEventListener("change", function (e) {
+  var file = e.target.files[0]; if (!file) return;
+  file.text().then(function (t) {
+    var d = JSON.parse(t);
+    if (!d.items) throw new Error("格式不对");
+    DATA = d; fillForms(); renderItems(); markDirty();
+    setStatus("pubStatus", "备份已导入，检查后点发布。", "ok");
+  }).catch(function (err) { setStatus("pubStatus", "导入失败：" + err.message, "err"); });
+});
+
+var saved = "";
+try { saved = localStorage.getItem("czr_admin_token") || ""; } catch (e) {}
+if (saved) { $("token").value = saved; connect(saved).catch(function () {}); }
+</script>
+</body>
+</html>
