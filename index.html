@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>超自然行动组 · 后台</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --bg:#070d18; --panel:rgba(23,38,64,.85); --panel2:rgba(17,29,50,.92);
+    --text:#f2f6fc; --muted:rgba(226,236,250,.62); --line:rgba(255,255,255,.10);
+    --blue:#1f8fff; --green:#2fbf71; --red:#ff5d6c; --amber:#ffb454; }
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Noto Sans SC","Source Han Sans SC",-apple-system,"PingFang SC",sans-serif;
+    background:radial-gradient(520px 360px at 15% 0,rgba(31,110,200,.30),transparent 65%),
+    radial-gradient(480px 340px at 90% 12%,rgba(120,70,200,.20),transparent 65%),var(--bg);
+    color:var(--text);font-variant-numeric:tabular-nums}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px max(90px,env(safe-area-inset-bottom))}
+  h1{font-size:24px;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0 0 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-top-color:rgba(255,255,255,.26);
+    border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 34px rgba(6,24,60,.35)}
+  .card h2{margin:0 0 14px;font-size:17px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 2px 6px;font-weight:600}
+  input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.26);
+    color:var(--text);font:inherit;font-size:16px;padding:12px 13px;outline:none}
+  textarea{min-height:84px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus{border-color:rgba(80,180,255,.7)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;border-radius:999px;
+    padding:13px 20px;color:#fff;background:linear-gradient(180deg,#37b6ff,#1f8fff);
+    box-shadow:0 10px 22px rgba(31,143,255,.35);transition:transform .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--line);color:var(--text)}
+  .btn.green{background:linear-gradient(180deg,#3ed598,#22a866);box-shadow:0 10px 22px rgba(47,191,113,.32)}
+  .btn.red{background:rgba(255,93,108,.16);color:#ff8b96;box-shadow:none;border:1px solid rgba(255,93,108,.35)}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .btn:disabled{opacity:.45;pointer-events:none}
+  .status{font-size:13.5px;line-height:1.65;margin-top:12px;color:var(--muted);white-space:pre-wrap}
+  .status.ok{color:#7fe3ae}.status.err{color:#ff9aa4}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+  .stat b{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12.5px}
+  .item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.045);
+    border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+  .item.off{opacity:.52}
+  .icon{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;
+    font-weight:800;font-size:19px;overflow:hidden}
+  .icon img{width:100%;height:100%;object-fit:cover}
+  .grow{flex:1;min-width:0}.grow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grow span{color:var(--muted);font-size:12.5px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(47,191,113,.18);color:#7fe3ae}
+  .pill.off{background:rgba(255,93,108,.16);color:#ff9aa4}
+  .pill.feat{background:rgba(255,180,84,.18);color:#ffcf8a}
+  .switches{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+  .switches label{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--text)}
+  .switches input{width:20px;height:20px;accent-color:var(--blue)}
+  .publishbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));
+    width:min(532px,calc(100% - 28px));z-index:20;display:flex;gap:10px;
+    background:rgba(13,24,44,.92);border:1px solid var(--line);border-radius:999px;padding:8px;
+    backdrop-filter:blur(16px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .publishbar .btn{flex:1}
+  details{color:var(--muted);font-size:13.5px;line-height:1.75}
+  summary{cursor:pointer;color:var(--text);font-weight:700}
+  a{color:#7cc4ff}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>超自然行动组 · 后台</h1>
+  <p class="sub">只有你能改。别人打开这个后台、没有你的钥匙，也改不了任何东西。改完点最下面「发布到网站」，约 1 分钟后前台生效。</p>
+
+  <section class="card" id="loginCard">
+    <h2>登录后台</h2>
+    <label for="token">后台钥匙（GitHub 令牌）</label>
+    <input id="token" type="password" placeholder="粘贴令牌" autocomplete="off">
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn" id="connectBtn" style="flex:1">连接并加载内容</button>
+      <button class="btn ghost hidden" id="forgetBtn">退出</button>
+    </div>
+    <div class="status" id="loginStatus"></div>
+    <details style="margin-top:12px">
+      <summary>钥匙怎么来？（只用弄一次）</summary>
+      <p>1. 打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 令牌页面</a> 并登录。<br>
+      2. Repository access 选「Only select repositories」，只勾 <b>fengchenzhou-dev.github.io</b>。<br>
+      3. Permissions → Repository permissions → Contents 选「Read and write」。<br>
+      4. 生成后复制令牌，粘贴到上面。令牌只存在这台手机的浏览器里，不要发给任何人。</p>
+    </details>
+  </section>
+
+  <div id="main" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>全部内容</span></div>
+      <div class="stat"><b id="stOnline">0</b><span>已上架</span></div>
+      <div class="stat"><b id="stOff">0</b><span>已下架</span></div>
+    </div>
+
+    <section class="card">
+      <h2>网站设置</h2>
+      <label>网站名字</label><input id="siteName">
+      <label>公告</label><textarea id="announcement" style="min-height:60px"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>首页大卡片</h2>
+      <label>标题</label><input id="fTitle">
+      <label>副标题</label><input id="fSubtitle">
+      <div class="row2">
+        <div><label>图标文字</label><input id="fIconText" maxlength="2"></div>
+        <div><label>图标颜色</label><input id="fIconColor" type="color" style="height:48px;padding:6px"></div>
+      </div>
+      <label>展开详情</label><textarea id="fDesc"></textarea>
+      <label>链接（可空）</label><input id="fLink" placeholder="https://">
+    </section>
+
+    <section class="card">
+      <h2>内容管理</h2>
+      <div id="items"></div>
+      <button class="btn green" id="addBtn" style="width:100%;margin-top:6px">＋ 上新一个</button>
+    </section>
+
+    <section class="card hidden" id="editCard">
+      <h2 id="editTitle">编辑</h2>
+      <label>名称</label><input id="eTitle">
+      <label>简介</label><input id="eSubtitle">
+      <div class="row2">
+        <div><label>分类</label><input id="eCategory" placeholder="如：应用 / 教程"></div>
+        <div><label>专题</label><input id="eTopic" placeholder="如：热门专题"></div>
+      </div>
+      <div class="row2">
+        <div><label>标签</label><input id="eTag" placeholder="如：热门 / 新品"></div>
+        <div><label>价格（可空）</label><input id="ePrice" placeholder="如：¥9.9"></div>
+      </div>
+      <div class="row2">
+        <div><label>图标文字</label><input id="eIconText" maxlength="2"></div>
+        <div><label>图标颜色</label><input id="eIconColor" type="color" style="height:48px;padding:6px"></div>
+      </div>
+      <label>图标图片链接（可空，填了优先显示图片）</label><input id="eIconUrl" placeholder="https://">
+      <label>上传图标图片</label><input id="eIconFile" type="file" accept="image/*">
+      <label>详情介绍</label><textarea id="eDesc"></textarea>
+      <label>打开链接（可空）</label><input id="eLink" placeholder="https://">
+      <div class="switches">
+        <label><input type="checkbox" id="eOnline"> 上架</label>
+        <label><input type="checkbox" id="eFeatured"> 精选推荐</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn" id="saveItemBtn" style="flex:1">保存这一条</button>
+        <button class="btn ghost" id="cancelEditBtn">取消</button>
+      </div>
+      <div class="status" id="editStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>备份</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="reloadBtn">重新加载线上内容</button>
+        <button class="btn ghost sm" id="exportBtn">导出备份</button>
+        <label class="btn ghost sm" style="margin:0;display:inline-block">导入备份
+          <input id="importFile" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <div class="status" id="pubStatus"></div>
+    </section>
+  </div>
+</div>
+
+<div class="publishbar hidden" id="publishBar">
+  <button class="btn ghost" id="previewBtn">看前台</button>
+  <button class="btn green" id="publishBtn">发布到网站</button>
+</div>
+
+<script>
+var OWNER = "fengchenzhou-dev", REPO = "fengchenzhou-dev.github.io", BRANCH = "main";
+var PUBLIC_URL = "https://fengchenzhou-dev.github.io/";
+var token = "", dataSha = null, DATA = null, editId = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function b64enc(str) {
+  var bytes = new TextEncoder().encode(str), bin = "";
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64dec(b64) {
+  var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({
+    "Authorization": "Bearer " + token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  }, opts.headers || {});
+  return fetch("https://api.github.com" + path, opts).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) throw new Error((j && j.message) || ("请求失败 " + r.status));
+      return j;
+    });
+  });
+}
+function setStatus(id, msg, cls) {
+  var el = $(id); el.textContent = msg || "";
+  el.className = "status" + (cls ? " " + cls : "");
+}
+
+function loadData() {
+  return api("/repos/" + OWNER + "/" + REPO + "/contents/data.json?ref=" + BRANCH)
+    .then(function (j) {
+      dataSha = j.sha;
+      DATA = JSON.parse(b64dec(j.content));
+      if (!DATA.items) DATA.items = [];
+      if (!DATA.featured) DATA.featured = {};
+    });
+}
+function connect(tok) {
+  token = tok.trim();
+  if (!token) { setStatus("loginStatus", "先粘贴后台钥匙。", "err"); return Promise.reject(); }
+  setStatus("loginStatus", "正在连接…");
+  return loadData().then(function () {
+    try { localStorage.setItem("czr_admin_token", token); } catch (e) {}
+    $("forgetBtn").classList.remove("hidden");
+    $("main").classList.remove("hidden");
+    $("publishBar").classList.remove("hidden");
+    setStatus("loginStatus", "已连接。改完记得点最下面「发布到网站」。", "ok");
+    fillForms(); renderItems();
+  }).catch(function (e) {
+    setStatus("loginStatus", "连接失败：" + e.message + "\n检查钥匙是否正确、是否给了这个仓库的 Contents 读写权限。", "err");
+    throw e;
+  });
+}
+$("connectBtn").onclick = function () { connect($("token").value).catch(function () {}); };
+$("forgetBtn").onclick = function () {
+  try { localStorage.removeItem("czr_admin_token"); } catch (e) {}
+  location.reload();
+};
+
+function fillForms() {
+  $("siteName").value = DATA.siteName || "";
+  $("announcement").value = DATA.announcement || "";
+  var f = DATA.featured || {};
+  $("fTitle").value = f.title || ""; $("fSubtitle").value = f.subtitle || "";
+  $("fIconText").value = f.iconText || ""; $("fIconColor").value = f.iconColor || "#1f8fff";
+  $("fDesc").value = f.description || ""; $("fLink").value = f.link || "";
+}
+function collectForms() {
+  DATA.siteName = $("siteName").value.trim() || "超自然行动组";
+  DATA.announcement = $("announcement").value.trim();
+  DATA.featured = {
+    title: $("fTitle").value.trim(), subtitle: $("fSubtitle").value.trim(),
+    iconText: $("fIconText").value.trim(), iconColor: $("fIconColor").value,
+    iconUrl: (DATA.featured && DATA.featured.iconUrl) || "",
+    description: $("fDesc").value.trim(), link: $("fLink").value.trim()
+  };
+}
+
+function renderItems() {
+  var items = DATA.items || [];
+  $("stTotal").textContent = items.length;
+  $("stOnline").textContent = items.filter(function (i) { return i.online !== false; }).length;
+  $("stOff").textContent = items.filter(function (i) { return i.online === false; }).length;
+  $("items").innerHTML = items.length ? items.map(function (i, ix) {
+    var on = i.online !== false;
+    return '<div class="item' + (on ? "" : " off") + '">' +
+      '<div class="icon" style="background:' + esc(i.iconColor || "#1f8fff") + '">' +
+      (i.iconUrl ? '<img src="' + esc(i.iconUrl) + '" alt="">' : esc((i.iconText || (i.title || "超").slice(0, 1)).slice(0, 2))) + "</div>" +
+      '<div class="grow"><b>' + esc(i.title || "未命名") + "</b><span>" +
+      esc([i.category, i.topic, i.price].filter(Boolean).join(" · ")) + "</span><br>" +
+      '<span class="pill' + (on ? "" : " off") + '">' + (on ? "已上架" : "已下架") + "</span> " +
+      (i.featured ? '<span class="pill feat">精选</span>' : "") + "</div>" +
+      '<div class="acts">' +
+      '<button class="btn ghost sm" data-act="edit" data-ix="' + ix + '">编辑</button>' +
+      '<button class="btn ghost sm" data-act="toggle" data-ix="' + ix + '">' + (on ? "下架" : "上架") + "</button>" +
+      '<button class="btn ghost sm" data-act="up" data-ix="' + ix + '">↑</button>' +
+      '<button class="btn ghost sm" data-act="down" data-ix="' + ix + '">↓</button>' +
+      '<button class="btn red sm" data-act="del" data-ix="' + ix + '">删除</button>' +
+      "</div></div>";
+  }).join("") : '<p class="sub">还没有内容，点下面「上新一个」。</p>';
+  $("items").querySelectorAll("[data-act]").forEach(function (b) {
+    b.onclick = function () {
+      var ix = +b.getAttribute("data-ix"), act = b.getAttribute("data-act");
+      if (act === "edit") openEdit(ix);
+      if (act === "toggle") { DATA.items[ix].online = DATA.items[ix].online === false; renderItems(); markDirty(); }
+      if (act === "del") {
+        if (confirm("确定删除「" + (DATA.items[ix].title || "") + "」？发布后前台就没了。")) {
+          DATA.items.splice(ix, 1); renderItems(); markDirty();
+        }
+      }
+      if (act === "up" && ix > 0) { swap(ix, ix - 1); }
+      if (act === "down" && ix < DATA.items.length - 1) { swap(ix, ix + 1); }
+    };
+  });
+}
+function swap(a, b) {
+  var t = DATA.items[a]; DATA.items[a] = DATA.items[b]; DATA.items[b] = t;
+  renderItems(); markDirty();
+}
+function markDirty() { setStatus("pubStatus", "有未发布的修改，点最下面「发布到网站」生效。"); }
+
+function openEdit(ix) {
+  var i = ix == null ? { online: true, featured: false, iconColor: "#1f8fff" } : DATA.items[ix];
+  editId = ix;
+  $("editTitle").textContent = ix == null ? "上新" : "编辑：" + (i.title || "");
+  $("eTitle").value = i.title || ""; $("eSubtitle").value = i.subtitle || "";
+  $("eCategory").value = i.category || ""; $("eTopic").value = i.topic || "";
+  $("eTag").value = i.tag || ""; $("ePrice").value = i.price || "";
+  $("eIconText").value = i.iconText || ""; $("eIconColor").value = i.iconColor || "#1f8fff";
+  $("eIconUrl").value = i.iconUrl || ""; $("eDesc").value = i.description || "";
+  $("eLink").value = i.link || "";
+  $("eOnline").checked = i.online !== false;
+  $("eFeatured").checked = !!i.featured;
+  setStatus("editStatus", "");
+  $("editCard").classList.remove("hidden");
+  $("editCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("addBtn").onclick = function () { openEdit(null); };
+$("cancelEditBtn").onclick = function () { $("editCard").classList.add("hidden"); editId = null; };
+
+$("eIconFile").addEventListener("change", function (e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { setStatus("editStatus", "图片太大了，换一张 2MB 以内的。", "err"); return; }
+  setStatus("editStatus", "正在上传图片…");
+  var reader = new FileReader();
+  reader.onload = function () {
+    var b64 = String(reader.result).split(",")[1];
+    var name = "images/" + Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
+    api("/repos/" + OWNER + "/" + REPO + "/contents/" + name, {
+      method: "PUT",
+      body: JSON.stringify({ message: "Upload icon " + file.name, content: b64, branch: BRANCH })
+    }).then(function () {
+      $("eIconUrl").value = PUBLIC_URL + name;
+      setStatus("editStatus", "图片上传好了，保存这一条再发布即可。", "ok");
+    }).catch(function (err) { setStatus("editStatus", "上传失败：" + err.message, "err"); });
+  };
+  reader.readAsDataURL(file);
+});
+
+$("saveItemBtn").onclick = function () {
+  var title = $("eTitle").value.trim();
+  if (!title) { setStatus("editStatus", "名称不能为空。", "err"); return; }
+  var item = {
+    id: editId == null ? "item-" + Date.now() : DATA.items[editId].id,
+    title: title, subtitle: $("eSubtitle").value.trim(),
+    category: $("eCategory").value.trim(), topic: $("eTopic").value.trim(),
+    tag: $("eTag").value.trim(), price: $("ePrice").value.trim(),
+    iconText: $("eIconText").value.trim(), iconColor: $("eIconColor").value,
+    iconUrl: $("eIconUrl").value.trim(), description: $("eDesc").value.trim(),
+    link: $("eLink").value.trim(),
+    online: $("eOnline").checked, featured: $("eFeatured").checked
+  };
+  if (editId == null) DATA.items.unshift(item); else DATA.items[editId] = item;
+  $("editCard").classList.add("hidden"); editId = null;
+  renderItems(); markDirty();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+$("publishBtn").onclick = function () {
+  collectForms();
+  var btn = this; btn.disabled = true; btn.textContent = "发布中…";
+  setStatus("pubStatus", "正在发布…");
+  api("/repos/" + OWNER + "/" + REPO + "/contents/data.json?ref=" + BRANCH)
+    .then(function (j) { dataSha = j.sha; })
+    .then(function () {
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/data.json", {
+        method: "PUT",
+        body: JSON.stringify({
+          message: "Update site content from admin",
+          content: b64enc(JSON.stringify(DATA, null, 2)),
+          sha: dataSha, branch: BRANCH
+        })
+      });
+    }).then(function (j) {
+    dataSha = j.content.sha;
+    setStatus("pubStatus", "发布成功。约 1 分钟后前台更新，点「看前台」检查。", "ok");
+  }).catch(function (e) {
+    setStatus("pubStatus", "发布失败：" + e.message, "err");
+  }).then(function () { btn.disabled = false; btn.textContent = "发布到网站"; });
+};
+$("previewBtn").onclick = function () { window.open(PUBLIC_URL, "_blank"); };
+$("reloadBtn").onclick = function () {
+  if (!confirm("重新加载会丢掉还没发布的修改，确定？")) return;
+  loadData().then(function () { fillForms(); renderItems(); setStatus("pubStatus", "已重新加载线上内容。", "ok"); })
+    .catch(function (e) { setStatus("pubStatus", "加载失败：" + e.message, "err"); });
+};
+$("exportBtn").onclick = function () {
+  collectForms();
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "chaoziran-backup.json"; a.click();
+};
+$("importFile").addEventListener("change", function (e) {
+  var file = e.target.files[0]; if (!file) return;
+  file.text().then(function (t) {
+    var d = JSON.parse(t);
+    if (!d.items) throw new Error("格式不对");
+    DATA = d; fillForms(); renderItems(); markDirty();
+    setStatus("pubStatus", "备份已导入，检查后点发布。", "ok");
+  }).catch(function (err) { setStatus("pubStatus", "导入失败：" + err.message, "err"); });
+});
+
+var saved = "";
+try { saved = localStorage.getItem("czr_admin_token") || ""; } catch (e) {}
+if (saved) { $("token").value = saved; connect(saved).catch(function () {}); }
+</script>
+</body>
+</html>
