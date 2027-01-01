@@ -115,6 +115,9 @@
         <div><label>图标文字</label><input id="fIconText" maxlength="2"></div>
         <div><label>图标颜色</label><input id="fIconColor" type="color" style="height:48px;padding:6px"></div>
       </div>
+      <label>图标图片链接（可空，填了优先显示图片）</label><input id="fIconUrl" placeholder="https://">
+      <label>或上传图标图片</label><input id="fIconFile" type="file" accept="image/*">
+      <div class="status" id="fStatus"></div>
       <label>展开详情</label><textarea id="fDesc"></textarea>
       <label>链接（可空）</label><input id="fLink" placeholder="https://">
     </section>
@@ -264,6 +267,7 @@ function fillForms() {
   var f = DATA.featured || {};
   $("fTitle").value = f.title || ""; $("fSubtitle").value = f.subtitle || "";
   $("fIconText").value = f.iconText || ""; $("fIconColor").value = f.iconColor || "#1f8fff";
+  $("fIconUrl").value = f.iconUrl || "";
   $("fDesc").value = f.description || ""; $("fLink").value = f.link || "";
 }
 function collectForms() {
@@ -272,7 +276,7 @@ function collectForms() {
   DATA.featured = {
     title: $("fTitle").value.trim(), subtitle: $("fSubtitle").value.trim(),
     iconText: $("fIconText").value.trim(), iconColor: $("fIconColor").value,
-    iconUrl: (DATA.featured && DATA.featured.iconUrl) || "",
+    iconUrl: $("fIconUrl").value.trim(),
     description: $("fDesc").value.trim(), link: $("fLink").value.trim()
   };
 }
@@ -317,7 +321,10 @@ function swap(a, b) {
   var t = DATA.items[a]; DATA.items[a] = DATA.items[b]; DATA.items[b] = t;
   renderItems(); markDirty();
 }
-function markDirty() { setStatus("pubStatus", "有未发布的修改，点最下面「发布到网站」生效。"); }
+function markDirty() {
+  setStatus("pubStatus", "有未发布的修改，点最下面绿色「发布到网站」才生效。");
+  $("publishBtn").textContent = "发布到网站（点我生效）";
+}
 
 function openEdit(ix) {
   var i = ix == null ? { online: true, featured: false, iconColor: "#1f8fff" } : DATA.items[ix];
@@ -338,11 +345,10 @@ function openEdit(ix) {
 $("addBtn").onclick = function () { openEdit(null); };
 $("cancelEditBtn").onclick = function () { $("editCard").classList.add("hidden"); editId = null; };
 
-$("eIconFile").addEventListener("change", function (e) {
-  var file = e.target.files[0];
+function uploadIconFile(file, statusId, done) {
   if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { setStatus("editStatus", "图片太大了，换一张 2MB 以内的。", "err"); return; }
-  setStatus("editStatus", "正在上传图片…");
+  if (file.size > 2 * 1024 * 1024) { setStatus(statusId, "图片太大了，换一张 2MB 以内的。", "err"); return; }
+  setStatus(statusId, "正在上传图片…");
   var reader = new FileReader();
   reader.onload = function () {
     var b64 = String(reader.result).split(",")[1];
@@ -350,17 +356,31 @@ $("eIconFile").addEventListener("change", function (e) {
     api("/repos/" + OWNER + "/" + REPO + "/contents/" + name, {
       method: "PUT",
       body: JSON.stringify({ message: "Upload icon " + file.name, content: b64, branch: BRANCH })
-    }).then(function () {
-      $("eIconUrl").value = PUBLIC_URL + name;
-      setStatus("editStatus", "图片上传好了，保存这一条再发布即可。", "ok");
-    }).catch(function (err) { setStatus("editStatus", "上传失败：" + err.message, "err"); });
+    }).then(function () { done(PUBLIC_URL + name); })
+      .catch(function (err) { setStatus(statusId, "上传失败：" + err.message, "err"); });
   };
   reader.readAsDataURL(file);
+}
+$("fIconFile").addEventListener("change", function (e) {
+  uploadIconFile(e.target.files[0], "fStatus", function (url) {
+    $("fIconUrl").value = url; collectForms(); markDirty();
+    setStatus("fStatus", "大卡片图标上传好了。点最下面绿色「发布到网站」，前台才会换。", "ok");
+  });
+});
+$("eIconFile").addEventListener("change", function (e) {
+  uploadIconFile(e.target.files[0], "editStatus", function (url) {
+    $("eIconUrl").value = url;
+    if (applyEdit(false)) {
+      setStatus("editStatus", "图标上传好了，已自动保存到这一条。点最下面绿色「发布到网站」，前台才会换。", "ok");
+    } else {
+      setStatus("editStatus", "图标上传好了。先填名称，点「保存这一条」，再点最下面「发布到网站」。", "ok");
+    }
+  });
 });
 
-$("saveItemBtn").onclick = function () {
+function applyEdit(closeAfter) {
   var title = $("eTitle").value.trim();
-  if (!title) { setStatus("editStatus", "名称不能为空。", "err"); return; }
+  if (!title) { setStatus("editStatus", "名称不能为空。", "err"); return false; }
   var item = {
     id: editId == null ? "item-" + Date.now() : DATA.items[editId].id,
     title: title, subtitle: $("eSubtitle").value.trim(),
@@ -371,11 +391,15 @@ $("saveItemBtn").onclick = function () {
     link: $("eLink").value.trim(),
     online: $("eOnline").checked, featured: $("eFeatured").checked
   };
-  if (editId == null) DATA.items.unshift(item); else DATA.items[editId] = item;
-  $("editCard").classList.add("hidden"); editId = null;
+  if (editId == null) { DATA.items.unshift(item); editId = 0; } else DATA.items[editId] = item;
   renderItems(); markDirty();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
+  if (closeAfter) {
+    $("editCard").classList.add("hidden"); editId = null;
+    setStatus("pubStatus", "已保存。点最下面绿色「发布到网站」，前台才会更新。");
+  }
+  return true;
+}
+$("saveItemBtn").onclick = function () { applyEdit(true); };
 
 $("publishBtn").onclick = function () {
   collectForms();
@@ -394,6 +418,7 @@ $("publishBtn").onclick = function () {
       });
     }).then(function (j) {
     dataSha = j.content.sha;
+    btn.textContent = "发布到网站";
     setStatus("pubStatus", "发布成功。约 1 分钟后前台更新，点「看前台」检查。", "ok");
   }).catch(function (e) {
     setStatus("pubStatus", "发布失败：" + e.message, "err");
